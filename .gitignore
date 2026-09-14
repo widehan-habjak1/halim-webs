@@ -1,2 +1,7 @@
 DS_Store
 /Users/halimoos/Documents/HalimusSites/두잇 웹 표준의 정석
+
+# HIH is maintained in its standalone repository.
+/Hello, I'm Halim/
+/HIH/*
+!/HIH/README.md
