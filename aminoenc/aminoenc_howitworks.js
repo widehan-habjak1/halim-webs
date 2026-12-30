@@ -1,4 +1,5 @@
 const categories = {
+    all: { title: "전체 아미노산", text: "20가지 아미노산의 곁사슬 구조와 성질" },
     nonpolar: {
         title: "비극성",
         text: "물과 잘 섞이지 않는 곁사슬이다. 주로 소수성을 띠고 단백질 안쪽에 모이는 경우가 많다."
@@ -52,6 +53,11 @@ const categoryTitle = document.querySelector("#categoryTitle");
 const categoryText = document.querySelector("#categoryText");
 const aminoList = document.querySelector("#aminoList");
 const tabs = document.querySelectorAll(".tabs a");
+const search = document.querySelector("#search");
+const dialog = document.querySelector("#imageDialog");
+document.querySelector("#closeDialog").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+search.addEventListener("input", () => showCategory(categoryFromHash()));
 
 function showCategory(categoryName) {
     const category = categories[categoryName] || categories.nonpolar;
@@ -61,30 +67,45 @@ function showCategory(categoryName) {
 
     tabs.forEach((tab) => {
         tab.classList.toggle("active", tab.getAttribute("href") === "#" + categoryName);
+        if (tab.getAttribute("href") === "#" + categoryName) tab.setAttribute("aria-current", "true");
+        else tab.removeAttribute("aria-current");
     });
 
     aminoList.innerHTML = "";
 
-    aminoAcids
-        .filter((amino) => amino.category === categoryName)
+    const query = search.value.trim().toLowerCase();
+    const matches = aminoAcids
+        .filter((amino) => categoryName === "all" || amino.category === categoryName)
+        .filter((amino) => !query || (/^[a-z]$/.test(query) ? amino.code.split(" / ")[1].toLowerCase() === query : `${amino.name} ${amino.english} ${amino.code}`.toLowerCase().includes(query)));
+    document.querySelector("#resultCount").textContent = `${matches.length}개의 아미노산`;
+    document.querySelector("#emptyState").hidden = matches.length > 0;
+    matches
         .forEach((amino) => {
             const card = document.createElement("article");
             card.className = "amino-card";
             card.innerHTML = `
-                <img src="${amino.image}" alt="${amino.name} 곁사슬 구조">
+                <button class="structure-preview" type="button" aria-label="${amino.name} 구조 확대" title="구조 확대"><img src="${amino.image}" alt="${amino.name} 곁사슬 구조" loading="lazy" width="240" height="180"></button>
                 <div>
                     <h3>${amino.name}</h3>
                     <p class="english">${amino.english} · ${amino.code}</p>
+                    <span class="category-tag" data-category="${amino.category}">${categories[amino.category].title}</span>
                     <p><strong>곁사슬:</strong> ${amino.sidechain}</p>
                 </div>
             `;
+            card.querySelector("button").addEventListener("click", () => {
+                document.querySelector("#imageTitle").textContent = `${amino.name} · ${amino.code}`;
+                const image = document.querySelector("#largeImage");
+                image.src = amino.image;
+                image.alt = `${amino.name} 곁사슬 구조`;
+                dialog.showModal();
+            });
             aminoList.appendChild(card);
         });
 }
 
 function categoryFromHash() {
     const hash = location.hash.replace("#", "");
-    return categories[hash] ? hash : "nonpolar";
+    return categories[hash] ? hash : "all";
 }
 
 document.querySelectorAll('a[href^="#"]').forEach((link) => {

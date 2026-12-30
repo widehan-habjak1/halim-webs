@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>aminooenc | 곁사슬 백과사전</title>
+    <title>aminoenc | 곁사슬 백과사전</title>
     <link rel="stylesheet" href="./aminoenc_design.css">
     <script src="./aminoenc_howitworks.js" defer></script>
 </head>
@@ -42,7 +42,10 @@
                 <h2>곁사슬의 성질들</h2>
             </div>
 
-            <div class="tabs">
+            <label class="search-label" for="search">아미노산 검색</label>
+            <input id="search" type="search" placeholder="이름 또는 코드 검색 (Alanine, Ala, A)" autocomplete="off">
+            <div class="tabs" aria-label="아미노산 분류">
+                <a href="#all">전체</a>
                 <a href="#nonpolar">비극성</a>
                 <a href="#polar">극성 중성</a>
                 <a href="#negative">산성</a>
@@ -55,8 +58,14 @@
                 <p id="categoryText"></p>
             </article>
 
+            <p id="resultCount" role="status" aria-live="polite"></p>
             <div id="aminoList" class="amino-list"></div>
+            <p id="emptyState" hidden>검색 결과가 없습니다. 다른 이름이나 코드를 입력해 주세요.</p>
         </section>
     </main>
+    <dialog id="imageDialog" aria-labelledby="imageTitle">
+        <div class="dialog-heading"><h2 id="imageTitle"></h2><button id="closeDialog" type="button" aria-label="닫기">×</button></div>
+        <img id="largeImage" alt="">
+    </dialog>
 </body>
 </html>
